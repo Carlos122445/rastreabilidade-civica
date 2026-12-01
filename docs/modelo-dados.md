@@ -21,6 +21,8 @@ Cada item guarda `id`, `statusAnterior` (nulo no registro inicial), `novoStatus`
 
 Cada item guarda `id`, `identificadorUsuario` e `dataHora`. No protótipo, o identificador é anônimo e local ao navegador. Um mesmo identificador não pode apoiar duas vezes a mesma ocorrência. Apoios medem participação registrada na plataforma, não gravidade nem consenso.
 
-## Relações para PostgreSQL/Supabase
+## PostgreSQL/Supabase implementado
 
-Para migração, usar tabelas `occurrences`, `status_history` e `supports`. `status_history.occurrence_id` e `supports.occurrence_id` referenciam `occurrences.id` com exclusão em cascata. Criar índice por `occurrence_id, created_at` no histórico e restrição única em `supports(occurrence_id, user_identifier)`. O status pode ser validado por enum ou restrição `CHECK`.
+O schema está em `supabase/migrations/20261113000000_initial_schema.sql`, com tabelas `occurrences`, `status_history` e `supports`. As tabelas de histórico e apoio referenciam `occurrences.id` com exclusão em cascata; há índices cronológicos e restrição única em `supports(occurrence_id, user_identifier)`. O status é validado por `CHECK`. As funções SQL `create_occurrence`, `change_occurrence_status` e `add_occurrence_support` garantem a gravação atômica de ocorrência/histórico e bloqueiam apoio duplicado.
+
+Os identificadores são texto para manter IDs já existentes no JSON; novos IDs são UUIDs convertidos para texto. A importação está disponível em `scripts/import-json-to-supabase.mjs` e preserva os IDs do arquivo local.

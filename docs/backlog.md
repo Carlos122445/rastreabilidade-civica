@@ -11,7 +11,7 @@
 
 ## Próximo passo recomendado
 
-1. Migrar JSON para Supabase/PostgreSQL e configurar variáveis de ambiente.
+1. Criar/configurar projeto Supabase, aplicar migração SQL e importar dados JSON; validar CT-01 a CT-10 contra essa instância.
 2. Definir autenticação apropriada antes de publicar apoios multiusuário.
 3. Validar acessibilidade, categorias e clareza com usuários em avaliação acadêmica.
 

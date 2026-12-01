@@ -7,7 +7,7 @@ MVP acadêmico web para registrar ocorrências urbanas em Belém/PA e acompanhar
 - Next.js 15.5.27 e React 19
 - TypeScript 5.9
 - Tailwind CSS 4
-- Persistência local em arquivo JSON para execução simples, sem serviços externos
+- Persistência em JSON local ou Supabase/PostgreSQL configurado no servidor
 
 ## Requisitos
 
@@ -29,6 +29,17 @@ npm run build
 npm start
 ```
 
+## Supabase/PostgreSQL (opcional)
+
+Sem configuração, a aplicação continua usando o JSON local. Para usar Supabase:
+
+1. Aplique [`supabase/migrations/20261113000000_initial_schema.sql`](supabase/migrations/20261113000000_initial_schema.sql) em um projeto Supabase.
+2. Copie `.env.example` para `.env.local` e preencha `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+3. Mantenha a chave somente no servidor: não use prefixo `NEXT_PUBLIC_` nem a publique.
+4. Para importar o JSON desta cópia, execute a aplicação uma vez para criar `data/ocorrencias.json` e então rode `npm run db:import-json`. Para importar o arquivo de outra cópia, passe o caminho: `npm run db:import-json -- "C:\caminho\para\data\ocorrencias.json"`.
+
+O importador mantém os identificadores, histórico e apoios, e pode ser executado novamente sem duplicar os registros com os mesmos IDs. A migração foi preparada, mas a conexão com uma instância real ainda depende da configuração de um projeto Supabase e não foi validada com credenciais.
+
 ## Funcionalidades implementadas
 
 - Listagem de ocorrências com busca textual e filtro por status.
@@ -41,9 +52,10 @@ npm start
 ## Limitações conhecidas
 
 - O arquivo JSON é apropriado para demonstração local e uma instância; não oferece concorrência transacional nem armazenamento compartilhado para hospedagem com múltiplas instâncias.
+- No modo Supabase, as rotas continuam públicas e usam uma chave administrativa apenas no servidor. Como não há autenticação, configure controles adicionais antes de uma implantação pública.
 - O identificador usado no apoio não é autenticação e fica no navegador.
 - Relatos e apoios não são verificados oficialmente.
-- Não há login, Supabase, mapa/GPS, chat, integração com órgãos públicos ou IA.
+- Não há login, mapa/GPS, chat, integração com órgãos públicos ou IA. Supabase/PostgreSQL é um modo opcional preparado, dependente de configuração externa.
 - `sources/` contém documentos de referência sincronizados e dados acadêmicos locais; não faz parte do código publicado.
 
 ## Testes realizados

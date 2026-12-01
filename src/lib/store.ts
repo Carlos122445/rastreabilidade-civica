@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { supabaseConfigured, supabaseRequest } from './supabase-server';
 
 export const STATUSES = ['Aberta', 'Em Análise', 'Em Execução', 'Resolvida', 'Encerrada'] as const;
 export type Status = typeof STATUSES[number];
@@ -21,6 +22,43 @@ async function read(): Promise<Occurrence[]> {
     return initial;
   }
 }
+
+function mapDatabaseRows(occurrences: Record<string, unknown>[], histories: Record<string, unknown>[], supports: Record<string, unknown>[]): Occurrence[] {
+  return occurrences.map((row) => {
+    const occurrenceId = String(row.id);
+    const history: History[] = histories.filter((entry) => entry.occurrence_id === occurrenceId)
+      .map((entry) => ({
+        id: String(entry.id),
+        statusAnterior: entry.previous_status as Status | null,
+        novoStatus: entry.new_status as Status,
+        dataHora: String(entry.created_at),
+        observacao: String(entry.observation ?? ''),
+      }));
+    const support: Support[] = supports.filter((entry) => entry.occurrence_id === occurrenceId)
+      .map((entry) => ({ id: String(entry.id), identificadorUsuario: String(entry.user_identifier), dataHora: String(entry.created_at) }));
+    return {
+      id: occurrenceId,
+      titulo: String(row.title),
+      descricao: String(row.description),
+      categoria: String(row.category),
+      bairro: String(row.neighborhood),
+      logradouro: String(row.street),
+      dataCriacao: String(row.created_at),
+      statusAtual: row.current_status as Status,
+      historico: history.sort((a, b) => a.dataHora.localeCompare(b.dataHora)),
+      apoios: support.sort((a, b) => a.dataHora.localeCompare(b.dataHora)),
+    };
+  });
+}
+
+async function listSupabaseOccurrences(): Promise<Occurrence[]> {
+  const [occurrences, histories, supports] = await Promise.all([
+    supabaseRequest<Record<string, unknown>[]>('/occurrences?select=*&order=created_at.desc'),
+    supabaseRequest<Record<string, unknown>[]>('/status_history?select=*&order=created_at.asc'),
+    supabaseRequest<Record<string, unknown>[]>('/supports?select=*&order=created_at.asc'),
+  ]);
+  return mapDatabaseRows(occurrences, histories, supports);
+}
 async function write(rows: Occurrence[]) {
   await fs.mkdir(path.dirname(dataFile), { recursive: true });
   const temporaryFile = `${dataFile}.${process.pid}.${crypto.randomUUID()}.tmp`;
@@ -32,14 +70,35 @@ async function write(rows: Occurrence[]) {
     throw error;
   }
 }
-export async function listOccurrences() { return (await read()).sort((a,b) => b.dataCriacao.localeCompare(a.dataCriacao)); }
-export async function getOccurrence(id: string) { return (await read()).find(row => row.id === id) ?? null; }
+export async function listOccurrences() { return supabaseConfigured() ? listSupabaseOccurrences() : (await read()).sort((a,b) => b.dataCriacao.localeCompare(a.dataCriacao)); }
+export async function getOccurrence(id: string) {
+  if (!supabaseConfigured()) return (await read()).find(row => row.id === id) ?? null;
+  const rows = await listSupabaseOccurrences();
+  return rows.find(row => row.id === id) ?? null;
+}
 export async function createOccurrence(input: Omit<Occurrence, 'id'|'dataCriacao'|'statusAtual'|'historico'|'apoios'>) {
+  if (supabaseConfigured()) {
+    const id = await supabaseRequest<string>('/rpc/create_occurrence', {
+      method: 'POST',
+      body: JSON.stringify({ p_title: input.titulo, p_description: input.descricao, p_category: input.categoria, p_neighborhood: input.bairro, p_street: input.logradouro }),
+    });
+    return (await getOccurrence(id))!;
+  }
   const rows = await read(); const now = new Date().toISOString();
   const created: Occurrence = { ...input, id: crypto.randomUUID(), dataCriacao: now, statusAtual: 'Aberta', apoios: [], historico: [{ id: crypto.randomUUID(), statusAnterior: null, novoStatus: 'Aberta', dataHora: now, observacao: 'Ocorrência registrada.' }] };
   rows.push(created); await write(rows); return created;
 }
 export async function changeStatus(id: string, status: Status, observacao: string) {
+  if (supabaseConfigured()) {
+    try {
+      await supabaseRequest('/rpc/change_occurrence_status', { method: 'POST', body: JSON.stringify({ p_occurrence_id: id, p_new_status: status, p_observation: observacao.trim() }) });
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('P0002')) return null;
+      if (error instanceof Error && error.message.includes('P0001')) throw new Error('A ocorrência já está neste status.');
+      throw error;
+    }
+    return getOccurrence(id);
+  }
   const rows = await read(); const row = rows.find(item => item.id === id); if (!row) return null;
   if (row.statusAtual === status) throw new Error('A ocorrência já está neste status.');
   const now = new Date().toISOString();
@@ -47,6 +106,16 @@ export async function changeStatus(id: string, status: Status, observacao: strin
   row.statusAtual = status; await write(rows); return row;
 }
 export async function addSupport(id: string, identificadorUsuario: string) {
+  if (supabaseConfigured()) {
+    try {
+      await supabaseRequest('/rpc/add_occurrence_support', { method: 'POST', body: JSON.stringify({ p_occurrence_id: id, p_user_identifier: identificadorUsuario }) });
+    } catch (error) {
+      if (error instanceof Error && error.message.includes('P0002')) return null;
+      if (error instanceof Error && error.message.includes('23505')) throw new Error('Este identificador já apoiou a ocorrência.');
+      throw error;
+    }
+    return getOccurrence(id);
+  }
   const rows = await read(); const row = rows.find(item => item.id === id); if (!row) return null;
   if (row.apoios.some(item => item.identificadorUsuario === identificadorUsuario)) throw new Error('Este identificador já apoiou a ocorrência.');
   row.apoios.push({ id: crypto.randomUUID(), identificadorUsuario, dataHora: new Date().toISOString() }); await write(rows); return row;
