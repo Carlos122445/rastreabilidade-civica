@@ -56,6 +56,16 @@ Reexecuções individuais com `npm run test:p2` nos commits dos PRs #3 (`d03282c
 
 A revisão corrigiu contraste, nome exibido, atualização do detalhe, gravação dos papéis e importação de registros antigos. Uma falha no lote de importação reverte as gravações dessa transação; repetir o lote preserva ocorrências existentes. Os testes SQL usaram PostgreSQL local. A tag `estudo-ficticio-2026-12-09` identifica a versão de apresentação. A revisão do ambiente hospedado e a tag de entrega final dependem do aceite.
 
+### Fechamento antes da apresentação
+
+| Verificação | Ensaio fictício | Ambiente real (Supabase de teste) |
+|---|---|---|
+| P1 | Oito casos aprovados | Oito casos aprovados no commit 3af4c52. Build aprovado, PR #2 integrado à main em 2177c5c. |
+| Integração P3 e rotinas | Rodada anterior aprovada em 2ced67e | Não executada. O comando de vínculo do CLI parou em AccessTokenRequiredError, antes da listagem do histórico remoto. |
+| Hospedagem Vercel | Demonstração local disponível | Não executada |
+
+Na revisão do commit be67011, a rota validou o papel da sessão e a chamada RPC foi conferida no código: o cliente do servidor usa SUPABASE_SERVICE_ROLE_KEY. O diff adicionou somente REVOKE e GRANT explícitos ao final da P3. Nenhuma migração foi aplicada nesta rodada. Para retomar, autenticar o CLI, vincular o projeto de teste e verificar se somente as duas migrações previstas estão pendentes antes de qualquer push ao banco.
+
 ### Para o Carlos ajustar
 
 - No checkout do PR #2, preencher TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL e TEST_MODERATOR_PASSWORD no arquivo local .env.local com contas confirmadas do Supabase de teste. Executar `npm run validar:p1`. O script inicia o app na porta local 3187. Essa porta precisa estar disponível. Conferir a tabela e registrar o hash após a execução.
