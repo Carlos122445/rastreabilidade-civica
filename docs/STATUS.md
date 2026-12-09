@@ -46,7 +46,19 @@ Transições em `src/lib/regras.ts` e na migração P3. O rótulo de confirmaç�
 `npm test` no commit `3794c13` do PR #5: 14/14, saída 0. Vitest usa Playwright em contextos independentes e axe na página principal. Ajustamos contraste e a ordem da verificação de acessibilidade após falha transitória do navegador ao navegar logo após reinício. Uma execução paralela anterior atingiu o limite interno de 85 s do PostgreSQL. A suíte final é sequencial.
 Reexecuções individuais com `npm run test:p2` nos commits dos PRs #3 (`d03282c`) e #4 (`54179ce`) também passaram.
 
+### P5 — apresentação, revisão e hospedagem
+
+| Verificação | Ensaio fictício | Ambiente real (Supabase de teste) |
+|---|---|---|
+| Versão de estudo e entrega, `2ced67e` | `npm test` passou em 15/15. Prévia antes de gravar, dois cenários de quatro eventos, atualização da outra sessão, acessibilidade básica e importação transacional verificados | Pendente |
+| Concorrência de ponta a ponta, `2ced67e` | `npm run validar:integracao:ficticia` passou. Dois apoios, duas mudanças simultâneas, quatro eventos em sequência; conteúdo idêntico após reiniciar o app | Aguardando três contas |
+| Compilação de produção, `2ced67e` | `npm run build` passou em uma exportação do commit sem arquivo de segredos. Rota /estudo gerada | Hospedagem pendente |
+
+A revisão corrigiu contraste, nome exibido, atualização do detalhe, gravação dos papéis e importação de registros antigos. Uma falha no lote de importação reverte as gravações dessa transação; repetir o lote preserva ocorrências existentes. Os testes SQL usaram PostgreSQL local. A tag `estudo-ficticio-2026-12-09` identifica a versão de apresentação. A revisão do ambiente hospedado e a tag de entrega final dependem do aceite.
+
 ### Para o Carlos ajustar
 
 - No checkout do PR #2, preencher TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL e TEST_MODERATOR_PASSWORD no arquivo local .env.local com contas confirmadas do Supabase de teste. Executar `npm run validar:p1`. O script inicia o app na porta local 3187. Essa porta precisa estar disponível. Conferir a tabela e registrar o hash após a execução.
 - P2/P3: revisar a migração P3 com o responsável pelo Supabase de teste. Após aplicação autorizada pelo Carlos, repetir a validação de concorrência e regras no projeto de teste. O comando `npm run test:p2` sempre usa um banco descartável local.
+- Na versão de entrega, revisar também 20261212000000_rotinas_servidor.sql antes da aplicação autorizada no Supabase de teste. Preencher TEST_SECOND_CITIZEN_EMAIL e TEST_SECOND_CITIZEN_PASSWORD no .env.local, além das quatro variáveis da P1. Depois, executar `npm run validar:integracao` no checkout da ponta do PR #6. As contas de cidadão precisam ser distintas.
+- Revisar os PRs encadeados pela ordem #2, #3, #4, #5, #6 e conferir a base de cada PR antes de integrar. Para a hospedagem autorizada, configurar o projeto Vercel e as variáveis do servidor conforme README, executar `npm run build` e conferir os fluxos na URL de destino antes da tag final.

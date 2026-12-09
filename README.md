@@ -55,3 +55,11 @@ Para preparar a Vercel, importe o repositório, selecione Next.js, use a raiz do
 - `npm run dev` inicia o desenvolvimento na porta 3000. Sem Supabase, a consulta local usa JSON. Os testes de autenticação usam a demonstração isolada ou o projeto Supabase configurado.
 
 Os resultados medidos, os hashes e as pendências do ambiente real estão em [docs/STATUS.md](docs/STATUS.md). As definições dos casos estão em [docs/casos-de-teste.md](docs/casos-de-teste.md).
+
+### Conferência final no Supabase de teste
+
+No checkout do PR de entrega, depois que o responsável aplicar as migrações pendentes no projeto de teste, preencha também TEST_SECOND_CITIZEN_EMAIL e TEST_SECOND_CITIZEN_PASSWORD no arquivo local. Use dois cidadãos diferentes e uma conta com papel de moderador. Encerre a demonstração local e execute `npm run validar:integracao`. O comando cria uma ocorrência identificada como fictícia, envia dois apoios simultâneos e duas alterações de status, reinicia o app local e confere o histórico. A migração e a hospedagem são operações separadas.
+
+Para ensaiar exatamente essa sequência sem acesso externo ao banco, use `npm run validar:integracao:ficticia`. A conferência do hash de origem requer acesso ao GitHub.
+
+A importação legada, quando autorizada, usa `npm run db:import-json -- caminho/do/arquivo.json`. A rotina da migração `20261212000000_rotinas_servidor.sql` grava o lote inteiro em uma transação e preserva ocorrências com identificadores já existentes. Os dados preenchidos pela interface só são enviados depois de clicar em **Registrar ocorrência**.
