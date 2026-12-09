@@ -5,7 +5,7 @@ import type { SessionUser } from './auth';
 
 export const STATUSES = ['Aberta', 'Em Análise', 'Em Execução', 'Resolvida', 'Encerrada'] as const;
 export type Status = typeof STATUSES[number];
-export type History = { id: string; statusAnterior: Status | null; novoStatus: Status; dataHora: string; observacao: string; autorEmail?: string };
+export type History = { id: string; statusAnterior: Status | null; novoStatus: Status; dataHora: string; observacao: string; autor?: 'Moderador' };
 export type Support = { id: string; identificadorUsuario: string; dataHora: string };
 export type Occurrence = { id: string; titulo: string; descricao: string; categoria: string; bairro: string; logradouro: string; dataCriacao: string; statusAtual: Status; historico: History[]; apoios: Support[] };
 const dataFile = path.join(process.cwd(), 'data', 'ocorrencias.json');
@@ -34,7 +34,7 @@ function mapDatabaseRows(occurrences: Record<string, unknown>[], histories: Reco
         novoStatus: entry.new_status as Status,
         dataHora: String(entry.created_at),
         observacao: String(entry.observation ?? ''),
-        autorEmail: entry.author_email ? String(entry.author_email) : undefined,
+        autor: entry.author_id || entry.author_email ? 'Moderador' as const : undefined,
       }));
     const support: Support[] = supports.filter((entry) => entry.occurrence_id === occurrenceId)
       .map((entry) => ({ id: String(entry.id), identificadorUsuario: String(entry.user_identifier), dataHora: String(entry.created_at) }));
