@@ -16,7 +16,8 @@ const base = simulado ? 'http://127.0.0.1:3197/api' : 'http://127.0.0.1:3187/api
 if (simulado) console.log('SIMULAÇÃO LOCAL COM DADOS FICTÍCIOS');
 const dir = await mkdtemp(join(tmpdir(), 'p1-api-'));
 const path = '/ocorrencias';
-const fixture = { titulo: 'Teste fictício P1 ' + randomUUID(), descricao: 'Validação da API em ambiente de teste.', bairro: 'Marco', logradouro: 'Rua fictícia', categoria: 'Outros' };
+const fixture = JSON.parse(await readFile(new URL('../tests/ficticios.json', import.meta.url), 'utf8'));
+fixture.titulo += ' ' + randomUUID().slice(0, 8);
 const change = { status: 'Em Análise', observacao: 'Justificativa fictícia para validação P1.' };
 
 async function request(route, method = 'GET', body, role) {
