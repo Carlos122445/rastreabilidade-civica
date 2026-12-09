@@ -2,22 +2,29 @@
 
 ## Seção técnica
 
-P1 em validação. Commits 839d89e (configuração local) e 7e305a5 (privacidade).
+P1 em validação. Rodada de 09/12/2026 na ponta do PR #2, commit `36d1b62`, com checkout limpo e stash fora do teste. Commits 839d89e (configuração local) e 7e305a5 (privacidade).
 A autoria pública usa o rótulo Moderador. O e-mail continua registrado no banco.
 
 | Verificação | Esperado | Observado |
 |---|---|---|
 | GET /auth/v1/settings no Supabase | confirmação ativa | HTTP 200, mailer_autoconfirm=false |
 | npm run build | sucesso | saída 0 |
-| Visitante altera status | 401, sem alteração | pendente |
+| Visitante altera status | 401, sem alteração | Passou. HTTP 401, Aberta → Aberta, histórico 1 → 1. |
 | Cidadão altera status | 403, sem alteração | pendente |
 | Moderador sem justificativa | 400, sem alteração | pendente |
 | Moderador com justificativa | 200, histórico +1 com autoria | pendente |
-| Visitante cria ou apoia | 401 em ambos | pendente |
+| Visitante cria ou apoia | 401 em ambos | Passou. Criação e apoio retornaram 401. Em cada tentativa, Aberta → Aberta e histórico 1 → 1 na ocorrência de controle. Total de ocorrências 11 → 11 e apoios 1 → 1. |
 | Cidadão cria e apoia | 201 em ambos | pendente |
 | Apoio repetido | 409 | pendente |
-| GET público | sem e-mail | pendente |
+| GET público | autoria Moderador e nenhum e-mail | Parcial. HTTP 200. Nenhum endereço de e-mail encontrado entre as 11 ocorrências. Nenhum evento trazia o rótulo Moderador. Na ocorrência de controle, Aberta → Aberta e histórico 1 → 1. |
 
-A chave de servidor está pendente no .env.local. O seed e os testes reais ainda não foram executados. Status e contagens antes e depois ainda não foram medidos. Hospedagem pendente.
+Os cinco casos autenticados aguardam as credenciais de teste no arquivo local. As variáveis TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL e TEST_MODERATOR_PASSWORD estavam ausentes. A verificação de autoria exige consultar o histórico público após uma mudança feita pelo moderador.
 
-Comandos de conferência: git ls-remote origin codex/p1-auth-authorization, git fetch origin, git pull --ff-only, GET /auth/v1/settings e npm run build.
+Comandos e método da rodada:
+
+1. Conferir a versão com `git fetch origin`, `git ls-remote origin refs/pull/2/head`, `git rev-parse HEAD` e `git status --short`.
+2. Iniciar o Next.js em localhost na porta 3187. Usar `Invoke-RestMethod` para consultar a lista e os detalhes da ocorrência de controle antes e depois de cada tentativa.
+3. Usar `Invoke-WebRequest -SkipHttpErrorCheck` sem cookies para enviar `PATCH /api/ocorrencias/{id}/status` com status e justificativa, `POST /api/ocorrencias` com os campos preenchidos e `POST /api/ocorrencias/{id}/apoios` com objeto vazio.
+4. Consultar `GET /api/ocorrencias` sem cookies e verificar a presença do rótulo e de endereços de e-mail no JSON público.
+
+As linhas sobre configuração de e-mail e build reproduzem verificações anteriores. Hospedagem pendente.
