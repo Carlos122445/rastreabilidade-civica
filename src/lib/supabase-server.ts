@@ -2,7 +2,7 @@
 export function supabaseConfigured() {
   const hasUrl = Boolean(process.env.SUPABASE_URL);
   const hasKey = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
-  if (hasUrl !== hasKey) throw new Error('Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY juntos; ou remova ambos para usar JSON local.');
+  if ((process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SECRET_KEY || hasUrl || hasKey) && !(hasUrl && hasKey)) throw new Error('Configure SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY juntos; ou remova ambos para usar JSON local.');
   return hasUrl && hasKey;
 }
 

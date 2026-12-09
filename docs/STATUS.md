@@ -17,6 +17,15 @@ P1. Execução fictícia `6fdf4a3` e execução real parcial `5d85e55`. As consu
 
 Build anterior com saída 0. Configuração real de confirmação de e-mail verificada anteriormente por GET /auth/v1/settings (200). Comandos do ensaio: `git fetch origin`, `git ls-remote origin refs/pull/2/head` e `node scripts/validar-p1.mjs --simulado` com app local na porta 3197 e serviço fictício na 3198. Na rodada real anterior duas consultas expiraram em 25 segundos. A reexecução com cache de compilação novo terminou parcial.
 
+### P2 — persistência transacional
+
+| Verificação | Ensaio fictício | Ambiente real (Supabase de teste) |
+|---|---|---|
+| Dois clientes PostgreSQL simultâneos | Passou. Dois apoios distintos e duas mudanças concorrentes preservadas, quatro eventos no total | Pendente |
+| Reinício do servidor PostgreSQL | Passou. Status, dois apoios e conteúdo integral dos quatro eventos idênticos | Pendente |
+
+Comando: `npm run test:p2`. O teste cria um cluster PostgreSQL local isolado e aplica as migrações somente ali. A aplicação encaminha criação, apoio e status para RPCs quando o Supabase está configurado. Configurações incompletas geram erro antes do acesso ao JSON.
+
 ### Para o Carlos ajustar
 
 - No checkout do PR #2, preencher TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL e TEST_MODERATOR_PASSWORD no arquivo local .env.local com contas confirmadas do Supabase de teste. Executar `npm run validar:p1`. O script inicia o app na porta local 3187. Essa porta precisa estar disponível. Conferir a tabela e registrar o hash após a execução.
