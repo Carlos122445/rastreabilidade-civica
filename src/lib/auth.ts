@@ -50,16 +50,10 @@ export function clearSessionCookies(response: Response) {
 
 async function userRole(id: string, email: string): Promise<Role> {
   const moderators = new Set((process.env.MODERATOR_EMAILS ?? '').split(',').map(value => value.trim().toLowerCase()).filter(Boolean));
-  const desired: Role = moderators.has(email.toLowerCase()) ? 'moderador' : 'cidadao';
-  const rows = await supabaseRequest<Array<{ role: Role }>>(`/user_roles?user_id=eq.${encodeURIComponent(id)}&select=role&limit=1`);
-  if (rows[0]?.role === 'moderador' || desired === 'moderador') {
-    if (desired === 'moderador' && rows[0]?.role !== 'moderador') {
-      await supabaseRequest('/user_roles', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: id, role: 'moderador' }) });
-    }
-    return 'moderador';
-  }
-  if (!rows[0]) await supabaseRequest('/user_roles', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: id, role: 'cidadao' }) });
-  return 'cidadao';
+  return supabaseRequest<Role>('/rpc/resolve_user_role', {
+    method: 'POST',
+    body: JSON.stringify({p_user_id:id, p_promote:moderators.has(email.trim().toLowerCase())}),
+  });
 }
 
 export async function currentUser(): Promise<SessionUser | null> {

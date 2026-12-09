@@ -41,6 +41,9 @@ test('CT-03 cidadão cadastra por formulário e recebe identificador',async()=>{
     const field=page.locator('[name="'+key+'"]');
     if(key==='categoria') await field.selectOption(value); else await field.fill(value);
   }
+  await page.getByRole('button',{name:'Pré-visualizar'}).click();
+  await page.getByRole('region',{name:'Prévia da ocorrência'}).waitFor();
+  expect((await(await first.request.get(path)).json()).some(x=>x.titulo===fixture.titulo)).toBe(false);
   await page.getByRole('button',{name:'Registrar ocorrência',exact:true}).click();
   await page.getByRole('heading',{name:fixture.titulo}).waitFor();
   const list=await (await first.request.get(path)).json(); id=list.find(x=>x.titulo===fixture.titulo).id;
@@ -57,12 +60,25 @@ test('CT-08 moderador atualiza e dois navegadores exibem o evento',async()=>{
   const m=await mod.newPage(); await m.goto(base); await m.getByRole('heading',{name:fixture.titulo}).click();
   await m.getByLabel('Novo status').selectOption('Em Análise'); await m.getByLabel('Observação').fill('Justificativa fictícia'); await m.getByRole('button',{name:'Atualizar',exact:true}).click();
   await m.locator('.history').getByText('Justificativa fictícia').waitFor();
-  await page.reload(); await page.getByRole('heading',{name:fixture.titulo}).click(); await page.locator('.history').getByText('Moderador').waitFor();
+  await page.bringToFront(); await page.locator('.history').getByText('Moderador').waitFor();
 });
 test('acessibilidade básica do conteúdo da página',async()=>{
   await page.goto(base);await page.getByRole('heading',{name:fixture.titulo}).waitFor();
   const audit=await new AxeBuilder({page}).include('main').withTags(['wcag2a','wcag2aa']).analyze();
   expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+});
+test('estudo exibe apenas o status atual para dois cenários fictícios equivalentes',async()=>{
+  const cases=JSON.parse(await readFile('src/app/estudo/cenarios-ficticios.json','utf8'));
+  expect(cases).toHaveLength(2);
+  expect(cases[0].historico).toHaveLength(4);
+  expect(cases[0].historico).toEqual(cases[1].historico);
+  const study=await first.newPage(); await study.goto(base+'/estudo');
+  for(const item of cases) {
+    const card=study.getByRole('article').filter({hasText:item.titulo});
+    expect(await card.innerText()).toContain(item.historico.at(-1).status);
+    expect(await card.innerText()).not.toContain(item.historico[0].justificativa);
+  }
+  await study.close();
 });
 test('CT-09 reinício do servidor da aplicação preserva os dados',async()=>{
   const before=await(await first.request.get(url())).json();await restart();const after=await(await first.request.get(url())).json();expect(after).toEqual(before);
