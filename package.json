@@ -10,7 +10,9 @@
     "validar:p1": "node --env-file=.env.local scripts/p1-real.mjs",
     "test:p2": "node tests/postgres-ficticio.mjs",
     "test": "vitest run --no-file-parallelism --testTimeout 30000 tests/fluxos.test.mjs tests/transacoes.test.mjs",
-    "demo:ficticia": "node tests/demo-ficticia.mjs"
+    "demo:ficticia": "node tests/demo-ficticia.mjs",
+    "validar:integracao": "node --env-file=.env.local scripts/validar-integracao.mjs --real",
+    "validar:integracao:ficticia": "node scripts/validar-integracao.mjs"
   },
   "dependencies": {
     "next": "^15.5.27",
