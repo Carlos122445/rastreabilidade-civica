@@ -75,3 +75,9 @@ Acompanhe a validação de P1 em [Estado técnico](docs/STATUS.md). Para autenti
 ### Dados de demonstração e credenciais locais
 
 Edite `tests/ficticios.json` para alterar título, descrição, categoria, bairro e logradouro da próxima ocorrência de teste. Cada rodada acrescenta um identificador ao título. As duas contas de demonstração ficam em `tests/contas-ficticias.env`. Use esse arquivo apenas com o serviço fictício de loopback. Para o ambiente real, copie apenas os campos ausentes de `.env.example` para o seu `.env.local`, preserve as chaves já configuradas e execute `npm run validar:p1` no checkout da P1. Valores reais ficam no arquivo local ignorado pelo Git.
+
+### Apresentação local com dados fictícios
+
+Com Node.js 24 e as dependências instaladas por `npm ci`, execute `npm run demo:ficticia` e abra http://127.0.0.1:3217. O serviço fictício ocupa a porta 3218 e guarda os dados em memória durante a demonstração. Use janelas com perfis separados para entrar como cidadão, segundo cidadão e moderador. Os valores editáveis estão em `tests/contas-ficticias.env`. Para trocar o exemplo usado pela suíte, edite `tests/ficticios.json`. Reinicie a demonstração para carregar novos valores de contas. A demonstração e a suíte utilizam as mesmas portas, portanto encerre a demonstração antes de executar os testes.
+
+`npm test` executa CT-01 a CT-10 em Vitest, fluxos de interface com Playwright, uma verificação básica de acessibilidade com axe e testes de transação com PostgreSQL local descartável. O Windows usa o Edge instalado. Nos demais ambientes, instale o navegador com `npx playwright install chromium` ou indique o executável do Chromium em PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH.

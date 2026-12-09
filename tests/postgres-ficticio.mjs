@@ -42,6 +42,11 @@ try {
   await assert.rejects(a.query("select public.create_occurrence($1,'Descrição','Outro','Marco','Rua')",['A'.repeat(101)]),{code:'23514'});
   assert.equal((await a.query("select public.remove_occurrence_support($1,'outro') as ok",[id])).rows[0].ok,false);
   assert.equal((await a.query("select public.remove_occurrence_support($1,'ficticio-0') as ok",[id])).rows[0].ok,true);
+  const alternate=(await a.query("select public.create_occurrence('Revisão fictícia','Descrição','Outro','Marco','Rua') as id")).rows[0].id;
+  for(const next of ['Em Revisão','Rejeitada','Reaberta','Em Análise','Confirmada por responsável','Resolvida','Encerrada','Reaberta']) {
+    await a.query('select public.change_occurrence_status($1,$2,$3,$4,$5)',[alternate,next,'Justificativa fictícia',moderator,'moderador@example.invalid']);
+  }
+  await assert.rejects(a.query('select public.change_occurrence_status($1,$2,$3,$4,$5)',[alternate,'Em Análise',' ',moderator,'moderador@example.invalid']),{code:'23514'});
   const persisted = await snapshot(a);
   assert.equal(persisted.apoios,1);
   assert.deepEqual(before.eventos,persisted.eventos);

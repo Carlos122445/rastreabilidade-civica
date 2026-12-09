@@ -30,8 +30,8 @@ begin
     when 'Reaberta' then p_new_status in ('Em Análise', 'Em Revisão')
     else false end,false) then raise exception 'Transição inválida' using errcode='P0001'; end if;
   update public.occurrences set current_status=p_new_status where id=p_occurrence_id;
-  insert into public.status_history(occurrence_id,previous_status,new_status,observation,author_id,author_email)
-  values(p_occurrence_id,prior,p_new_status,trim(p_observation),p_author_id,p_author_email);
+  insert into public.status_history(occurrence_id,previous_status,new_status,observation,author_id,author_email,created_at)
+  values(p_occurrence_id,prior,p_new_status,trim(p_observation),p_author_id,p_author_email,clock_timestamp());
 end $$;
 
 create function public.protect_history() returns trigger language plpgsql as $$
