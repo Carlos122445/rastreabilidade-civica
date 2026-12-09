@@ -42,3 +42,22 @@ Com o app do checkout na porta 3187, executar `node --env-file=.env.local script
 | Cinco casos autenticados | Resultados da tabela acima | Aguardando as duas contas locais |
 
 Duas tentativas iniciais atingiram o limite de 25 segundos da consulta. Após reiniciar o app com cache de compilação novo, a rodada terminou com código 2 (parcial). O código 0 exige a aprovação dos oito casos.
+
+### Ensaio local da P1 com dados fictícios
+
+Commit testado `6fdf4a3`, confirmado em `refs/pull/2/head`. Os oito casos passaram em 09/12/2026. O Next.js executou as rotas do commit em uma cópia sem arquivo de segredos. Um serviço HTTP em memória simulou autenticação, papéis e funções de banco. Os cookies de sessão passaram pelo login da aplicação.
+
+| Caso | HTTP esperado e observado | Status antes → depois | Eventos antes → depois |
+|---|---|---|---|
+| Visitante altera status | 401 | Aberta → Aberta | 1 → 1 |
+| Cidadão altera status | 403 | Aberta → Aberta | 1 → 1 |
+| Moderador sem justificativa | 400 | Aberta → Aberta | 1 → 1 |
+| Moderador com justificativa | 200 | Aberta → Em Análise | 1 → 2 |
+| Visitante cria ou apoia | 401 e 401 | Controle Aberta → Aberta em ambas | 1 → 1 em ambas |
+| Cidadão cria e apoia | 201 e 201 | Inexistente → Aberta → Aberta | 0 → 1 → 1 |
+| Apoio repetido | 409, apoios 1 → 1 | Aberta → Aberta | 1 → 1 |
+| GET público | 200, Moderador na lista e no detalhe, nenhum e-mail | Em Análise → Em Análise | 2 → 2 |
+
+Comandos da rodada: `git fetch origin`, `git ls-remote origin refs/pull/2/head`, `git archive HEAD` para isolar o código, `node scripts/supabase-ficticio.mjs` na porta 3198, `next dev --hostname 127.0.0.1 --port 3197` no checkout exportado e `node scripts/validar-p1.mjs --simulado` no checkout Git. Saída 0. O app usou SUPABASE_URL apontando para a porta 3198 e chaves fictícias. Serviço e validador receberam as mesmas duas contas fictícias por variáveis de ambiente.
+
+A integração real com Supabase Auth, as permissões do banco e a execução das funções SQL continuam dependentes da rodada com as contas do ambiente de teste. Os resultados reais anteriores permanecem nas tabelas acima.
