@@ -28,3 +28,17 @@ Comandos e método da rodada:
 4. Consultar `GET /api/ocorrencias` sem cookies e verificar a presença do rótulo e de endereços de e-mail no JSON público.
 
 As linhas sobre configuração de e-mail e build reproduzem verificações anteriores. Hospedagem pendente.
+
+### Reexecução da P1 no commit `5d85e55`
+
+Com o app do checkout na porta 3187, executar `node --env-file=.env.local scripts/validar-p1.mjs`. O script confere o hash do PR, usa as contas locais disponíveis e remove os cookies temporários ao terminar. Cada rodada autenticada com cidadão cria uma ocorrência identificada como fictícia na base de teste.
+
+| Tentativa | Esperado | Observado em 09/12/2026 |
+|---|---|---|
+| Visitante altera status | 401 e histórico intacto | 401, Aberta → Aberta, histórico 1 → 1 |
+| Visitante cria | 401 e nenhuma criação | 401, total inalterado, controle Aberta → Aberta, histórico 1 → 1 |
+| Visitante apoia | 401 e nenhum apoio | 401, apoios 1 → 1, Aberta → Aberta, histórico 1 → 1 |
+| Consulta pública | 200, autoria Moderador e ausência de e-mail | 200, nenhum e-mail na lista ou no detalhe, Aberta → Aberta, histórico 1 → 1. Autoria pendente. |
+| Cinco casos autenticados | Resultados da tabela acima | Aguardando as duas contas locais |
+
+Duas tentativas iniciais atingiram o limite de 25 segundos da consulta. Após reiniciar o app com cache de compilação novo, a rodada terminou com código 2 (parcial). O código 0 exige a aprovação dos oito casos.
