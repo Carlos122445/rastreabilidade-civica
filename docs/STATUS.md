@@ -2,20 +2,22 @@
 
 ## Seção técnica
 
-P1. Execução fictícia `6fdf4a3` e execução real parcial `5d85e55`. As consultas antes e depois mediram o status e o tamanho do histórico.
+**P1** — Validado no Supabase de teste em 09/12/2026, commit `3af4c52` (PR #2). Oito casos aprovados: 401, 401, 201/201, 409, 403, 400, 200 e consulta pública sem e-mail.
 
-| Caso | Esperado | Ensaio fictício | Ambiente real (Supabase de teste) |
-|---|---|---|---|
-| Visitante altera status | 401 | 401, Aberta, 1 → 1 | 401, Aberta, 1 → 1 |
-| Cidadão altera status | 403 | 403, Aberta, 1 → 1 | Pendente |
-| Moderador sem justificativa | 400 | 400, Aberta, 1 → 1 | Pendente |
-| Moderador com justificativa | 200 e histórico +1 | 200, Aberta → Em Análise, 1 → 2 | Pendente |
-| Visitante cria ou apoia | 401 nas duas tentativas | 401 em ambas, controle Aberta, 1 → 1 | 401 em ambas, controle Aberta, 1 → 1 |
-| Cidadão cria e apoia | 201 em ambas | 201 em ambas, inexistente → Aberta, 0 → 1 → 1 | Pendente |
-| Apoio repetido | 409 | 409, Aberta, histórico e apoios 1 → 1 | Pendente |
-| GET público | 200, Moderador e nenhum e-mail | 200, Em Análise, 2 → 2, autoria e privacidade passaram | 200, Aberta, 1 → 1, sem e-mail. Falta evento com autoria |
+| Caso | Ensaio fictício (6fdf4a3) | Ambiente real (Supabase de teste, 3af4c52) |
+|---|---|---|
+| Visitante altera status | 401 | 401, Aberta, histórico 1 → 1 |
+| Visitante cria ou apoia | 401 em ambas | 401 em ambas, controle Aberta, histórico 1 → 1 em cada tentativa |
+| Cidadão cria e apoia | 201/201 | 201/201, inexistente → Aberta, histórico 0 → 1 → 1, apoios 0 → 1 |
+| Apoio repetido | 409 | 409, Aberta, histórico 1 → 1, apoios 1 → 1 |
+| Cidadão altera status | 403 | 403, Aberta, histórico 1 → 1 |
+| Moderador sem justificativa | 400 | 400, Aberta, histórico 1 → 1 |
+| Moderador com justificativa | 200 | 200, Aberta → Em Análise, histórico 1 → 2 |
+| Consulta pública | 200, Moderador sem e-mail | 200, Em Análise, histórico 2 → 2. Lista e detalhe mostraram Moderador sem e-mail. |
 
-Build anterior com saída 0. Configuração real de confirmação de e-mail verificada anteriormente por GET /auth/v1/settings (200). Comandos do ensaio: `git fetch origin`, `git ls-remote origin refs/pull/2/head` e `node scripts/validar-p1.mjs --simulado` com app local na porta 3197 e serviço fictício na 3198. Na rodada real anterior duas consultas expiraram em 25 segundos. A reexecução com cache de compilação novo terminou parcial.
+A rodada anterior em cc301ad foi interrompida porque o Supabase recusou a chave pública. Após sua correção, a primeira tentativa em 3af4c52 identificou os pares de contas trocados no .env.local. A consulta a public.user_roles confirmou a conta moderadora antes da rodada aprovada. O roteiro da P1 (scripts/p1-real.mjs e scripts/validar-p1.mjs) usou os pares invertidos apenas no processo de teste e terminou com saída 0. Os nomes no .env.local foram depois alinhados aos papéis para a próxima execução de `npm run validar:p1`.
+
+**Build da P1:** `npm run build` no checkout limpo de `3af4c52`, após `git fetch origin` e conferência da ponta do PR #2, terminou com saída 0. Os 15 testes automatizados da apresentação foram executados separadamente em `2ced67e`.
 
 ### P2 — persistência transacional
 
@@ -68,7 +70,9 @@ Na revisão do commit be67011, a rota validou o papel da sessão e a chamada RPC
 
 ### Para o Carlos ajustar
 
-- No checkout do PR #2, preencher TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL e TEST_MODERATOR_PASSWORD no arquivo local .env.local com contas confirmadas do Supabase de teste. Executar `npm run validar:p1`. O script inicia o app na porta local 3187. Essa porta precisa estar disponível. Conferir a tabela e registrar o hash após a execução.
+- Revisar, nessa ordem, 20261211000000_p3_regras.sql e 20261212000000_rotinas_servidor.sql. A aplicação no Supabase de teste aguarda autorização.
+- Depois das migrações, conferir dois cidadãos distintos e um moderador no .env.local do projeto de teste. Rodar `npm run validar:integracao` no checkout do PR #6 e registrar o hash e os resultados. A integração dos PRs #3 a #6 no ambiente real segue pendente.
+- A hospedagem na Vercel é uma etapa posterior.
 - P2/P3: revisar a migração P3 com o responsável pelo Supabase de teste. Após aplicação autorizada pelo Carlos, repetir a validação de concorrência e regras no projeto de teste. O comando `npm run test:p2` sempre usa um banco descartável local.
 - Na versão de entrega, revisar também 20261212000000_rotinas_servidor.sql antes da aplicação autorizada no Supabase de teste. Preencher TEST_SECOND_CITIZEN_EMAIL e TEST_SECOND_CITIZEN_PASSWORD no .env.local, além das quatro variáveis da P1. Depois, executar `npm run validar:integracao` no checkout da ponta do PR #6. As contas de cidadão precisam ser distintas.
 - Revisar os PRs encadeados pela ordem #2, #3, #4, #5, #6 e conferir a base de cada PR antes de integrar. Para a hospedagem autorizada, configurar o projeto Vercel e as variáveis do servidor conforme README, executar `npm run build` e conferir os fluxos na URL de destino antes da tag final.
