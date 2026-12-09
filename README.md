@@ -69,3 +69,5 @@ Os casos CT-01 a CT-10 foram exercitados manualmente pela interface e API: lista
 - [Modelo de dados](docs/modelo-dados.md)
 - [Backlog](docs/backlog.md)
 - [Casos de teste](docs/casos-de-teste.md)
+
+Acompanhe a validação de P1 em [Estado técnico](docs/STATUS.md). Para autenticação no ambiente de teste, aplique a migração P1 após o schema inicial e configure também SUPABASE_ANON_KEY no arquivo local. O histórico público identifica a autoria como Moderador.
