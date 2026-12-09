@@ -59,6 +59,11 @@ test('CT-08 moderador atualiza e dois navegadores exibem o evento',async()=>{
   await m.locator('.history').getByText('Justificativa fictícia').waitFor();
   await page.reload(); await page.getByRole('heading',{name:fixture.titulo}).click(); await page.locator('.history').getByText('Moderador').waitFor();
 });
+test('acessibilidade básica do conteúdo da página',async()=>{
+  await page.goto(base);await page.getByRole('heading',{name:fixture.titulo}).waitFor();
+  const audit=await new AxeBuilder({page}).include('main').withTags(['wcag2a','wcag2aa']).analyze();
+  expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+});
 test('CT-09 reinício do servidor da aplicação preserva os dados',async()=>{
   const before=await(await first.request.get(url())).json();await restart();const after=await(await first.request.get(url())).json();expect(after).toEqual(before);
 },60000);
@@ -75,9 +80,4 @@ test('retirada do próprio apoio e transição inválida',async()=>{
   expect(before.apoios).toHaveLength(0);
   expect((await mod.request.patch(url()+'/status',{data:{status:'Aberta',observacao:'Transição fictícia inválida'}})).status()).toBe(409);
   expect(await(await first.request.get(url())).json()).toEqual(before);
-});
-test('acessibilidade básica do conteúdo da página',async()=>{
-  await page.goto(base);await page.getByRole('heading',{name:fixture.titulo}).waitFor();
-  const audit=await new AxeBuilder({page}).include('main').withTags(['wcag2a','wcag2aa']).analyze();
-  expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
 });
