@@ -10,13 +10,13 @@ A autoria pública usa o rótulo Moderador. O e-mail continua registrado no banc
 | GET /auth/v1/settings no Supabase | confirmação ativa | HTTP 200, mailer_autoconfirm=false |
 | npm run build | sucesso | saída 0 |
 | Visitante altera status | 401, sem alteração | Passou. HTTP 401, Aberta → Aberta, histórico 1 → 1. |
-| Cidadão altera status | 403, sem alteração | pendente |
-| Moderador sem justificativa | 400, sem alteração | pendente |
-| Moderador com justificativa | 200, histórico +1 com autoria | pendente |
+| Cidadão altera status | 403, sem alteração | aguardando contas de teste |
+| Moderador sem justificativa | 400, sem alteração | aguardando contas de teste |
+| Moderador com justificativa | 200, histórico +1 com autoria | aguardando contas de teste |
 | Visitante cria ou apoia | 401 em ambos | Passou. Criação e apoio retornaram 401. Em cada tentativa, Aberta → Aberta e histórico 1 → 1 na ocorrência de controle. Total de ocorrências 11 → 11 e apoios 1 → 1. |
-| Cidadão cria e apoia | 201 em ambos | pendente |
-| Apoio repetido | 409 | pendente |
-| GET público | autoria Moderador e nenhum e-mail | Parcial. HTTP 200. Nenhum endereço de e-mail encontrado entre as 11 ocorrências. Nenhum evento trazia o rótulo Moderador. Na ocorrência de controle, Aberta → Aberta e histórico 1 → 1. |
+| Cidadão cria e apoia | 201 em ambos | aguardando contas de teste |
+| Apoio repetido | 409 | aguardando contas de teste |
+| GET público | autoria Moderador e nenhum e-mail | Parcial. HTTP 200. Nenhum endereço de e-mail encontrado entre as 11 ocorrências. Conferência do rótulo Moderador aguardando contas de teste e uma mudança de status com autoria. Na ocorrência de controle, Aberta → Aberta e histórico 1 → 1. |
 
 Os cinco casos autenticados aguardam as credenciais de teste no arquivo local. As variáveis TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL e TEST_MODERATOR_PASSWORD estavam ausentes. A verificação de autoria exige consultar o histórico público após uma mudança feita pelo moderador.
 
