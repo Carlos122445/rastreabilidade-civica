@@ -38,6 +38,16 @@ Comando: `npm run test:p2`. O teste cria um cluster PostgreSQL local isolado e a
 
 Transições em `src/lib/regras.ts` e na migração P3. O rótulo de confirmação corresponde somente ao estado explícito de confirmação por responsável.
 
+### P4 — suíte automatizada
+
+| Verificação | Ensaio fictício | Ambiente real (Supabase de teste) |
+|---|---|---|
+| CT-01 a CT-10, API, permissões e acessibilidade | 13 testes de interface/API aprovados, incluindo troca de perfil, retirada e reinício do app | Pendente |
+| PostgreSQL isolado | 1 teste integrado aprovado com concorrência, reinício, reabertura e transição inválida | Pendente |
+
+`npm test` no commit `3794c13` do PR #5: 14/14, saída 0. Vitest usa Playwright em contextos independentes e axe na página principal. Ajustamos contraste e a ordem da verificação de acessibilidade após falha transitória do navegador ao navegar logo após reinício. Uma execução paralela anterior atingiu o limite interno de 85 s do PostgreSQL. A suíte final é sequencial.
+Reexecuções individuais com `npm run test:p2` nos commits dos PRs #3 (`d03282c`) e #4 (`54179ce`) também passaram.
+
 ### Para o Carlos ajustar
 
 - Revisar, nessa ordem, 20261211000000_p3_regras.sql e 20261212000000_rotinas_servidor.sql. A aplicação no Supabase de teste aguarda autorização.

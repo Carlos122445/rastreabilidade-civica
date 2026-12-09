@@ -1,8 +1,9 @@
 // Serviço fictício para o ensaio P1. Todos os registros vivem na memória.
 import { createServer } from 'node:http';
+import { TRANSITIONS } from '../src/lib/regras.ts';
 import { randomUUID } from 'node:crypto';
 
-const accounts = ['CITIZEN', 'MODERATOR'].map(key => ({
+const accounts = ['CITIZEN', 'MODERATOR', 'SECOND_CITIZEN'].filter(key => process.env['TEST_' + key + '_EMAIL'] && process.env['TEST_' + key + '_PASSWORD']).map(key => ({
   id: randomUUID(), email: process.env['TEST_' + key + '_EMAIL'],
   password: process.env['TEST_' + key + '_PASSWORD'],
   role: key === 'MODERATOR' ? 'moderador' : 'cidadao',
@@ -17,7 +18,7 @@ function create(input) {
   history.push({ id: randomUUID(), occurrence_id: id, previous_status: null, new_status: 'Aberta', created_at: now() });
   return id;
 }
-create({ p_title: 'Controle fictício P1' });
+create({ p_title: 'Controle fictício P1', p_neighborhood:'Marco', p_description:'Descrição fictícia', p_category:'Outro', p_street:'Rua fictícia' });
 
 const server = createServer(async (req, res) => {
   const reply = (code, data) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); };
@@ -55,7 +56,13 @@ const server = createServer(async (req, res) => {
       supports.push({ id: randomUUID(), occurrence_id: item.id, user_identifier: body.p_user_identifier, created_at: now() });
       return reply(200, true);
     }
+    if (url.pathname === '/rest/v1/rpc/remove_occurrence_support') {
+      const i = supports.findIndex(s=>s.occurrence_id===item.id && s.user_identifier===body.p_user_identifier);
+      if(i>=0) supports.splice(i,1);
+      return reply(200,i>=0);
+    }
     if (url.pathname === '/rest/v1/rpc/change_occurrence_status') {
+      if (!TRANSITIONS[item.current_status]?.includes(body.p_new_status)) return reply(409,{code:'P0001'});
       history.push({ id: randomUUID(), occurrence_id: item.id, previous_status: item.current_status, new_status: body.p_new_status,
         observation: body.p_observation, author_email: body.p_author_email, author_id: body.p_author_id, created_at: now() });
       item.current_status = body.p_new_status;
@@ -64,4 +71,4 @@ const server = createServer(async (req, res) => {
     reply(404, {});
   } catch { reply(400, {}); }
 });
-server.listen(3198, '127.0.0.1');
+server.listen(Number(process.env.FICTICIO_PORT || 3198), '127.0.0.1',()=>process.send?.('pronto'));
