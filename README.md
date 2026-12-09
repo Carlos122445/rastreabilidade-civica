@@ -71,3 +71,7 @@ Os casos CT-01 a CT-10 foram exercitados manualmente pela interface e API: lista
 - [Casos de teste](docs/casos-de-teste.md)
 
 Acompanhe a validação de P1 em [Estado técnico](docs/STATUS.md). Para autenticação no ambiente de teste, aplique a migração P1 após o schema inicial e configure também SUPABASE_ANON_KEY no arquivo local. O histórico público identifica a autoria como Moderador.
+
+### Dados de demonstração e credenciais locais
+
+Edite `tests/ficticios.json` para alterar título, descrição, categoria, bairro e logradouro da próxima ocorrência de teste. Cada rodada acrescenta um identificador ao título. As duas contas de demonstração ficam em `tests/contas-ficticias.env`. Use esse arquivo apenas com o serviço fictício de loopback. Para o ambiente real, copie apenas os campos ausentes de `.env.example` para o seu `.env.local`, preserve as chaves já configuradas e execute `npm run validar:p1` no checkout da P1. Valores reais ficam no arquivo local ignorado pelo Git.

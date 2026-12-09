@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "db:import-json": "node --env-file=.env.local scripts/import-json-to-supabase.mjs",
-    "validar:p1": "node --env-file=.env.local scripts/p1-real.mjs"
+    "validar:p1": "node --env-file=.env.local scripts/p1-real.mjs",
+    "test:p2": "node tests/postgres-ficticio.mjs"
   },
   "dependencies": {
     "next": "^15.5.27",
@@ -19,6 +20,8 @@
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "embedded-postgres": "^17.12.0-beta.19",
+    "pg": "^8.23.1",
     "tailwindcss": "4.1.13",
     "typescript": "5.9.2"
   }

@@ -19,6 +19,15 @@ A rodada anterior em cc301ad foi interrompida porque o Supabase recusou a chave 
 
 **Build da P1:** `npm run build` no checkout limpo de `3af4c52`, após `git fetch origin` e conferência da ponta do PR #2, terminou com saída 0. Os 15 testes automatizados da apresentação foram executados separadamente em `2ced67e`.
 
+### P2 — persistência transacional
+
+| Verificação | Ensaio fictício | Ambiente real (Supabase de teste) |
+|---|---|---|
+| Dois clientes PostgreSQL simultâneos | Passou. Dois apoios distintos e duas mudanças concorrentes preservadas, quatro eventos no total | Pendente |
+| Reinício do servidor PostgreSQL | Passou. Status, dois apoios e conteúdo integral dos quatro eventos idênticos | Pendente |
+
+Comando: `npm run test:p2`. O teste cria um cluster PostgreSQL local isolado e aplica as migrações somente ali. A aplicação encaminha criação, apoio e status para RPCs quando o Supabase está configurado. Configurações incompletas geram erro antes do acesso ao JSON.
+
 ### Para o Carlos ajustar
 
 - Revisar, nessa ordem, 20261211000000_p3_regras.sql e 20261212000000_rotinas_servidor.sql. A aplicação no Supabase de teste aguarda autorização.
