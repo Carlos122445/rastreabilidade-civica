@@ -46,3 +46,5 @@ returns boolean language sql set search_path='' as $$
 $$;
 revoke all on function public.remove_occurrence_support(text,text) from public,anon,authenticated;
 grant execute on function public.remove_occurrence_support(text,text) to service_role;
+revoke all on function public.change_occurrence_status(text,text,text,uuid,text) from public,anon,authenticated;
+grant execute on function public.change_occurrence_status(text,text,text,uuid,text) to service_role;
