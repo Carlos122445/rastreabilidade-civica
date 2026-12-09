@@ -32,16 +32,24 @@ try {
   await Promise.all([a,b].map((c,i)=>c.query('select public.add_occurrence_support($1,$2)', [id,'ficticio-'+i])));
   const status = (client, next) => client.query('select public.change_occurrence_status($1,$2,$3,$4,$5)', [id,next,'Justificativa fictícia',moderator,'moderador@example.invalid']);
   await status(a,'Em Análise');
-  await Promise.all([status(a,'Em Execução'),status(b,'Resolvida')]);
+  await Promise.all([status(a,'Em Execução'),status(b,'Em Revisão')]);
   const snapshot = async c => (await c.query('select current_status,(select count(*)::int from supports where occurrence_id=$1) as apoios,(select jsonb_agg(to_jsonb(h) order by id) from status_history h where occurrence_id=$1) as eventos from occurrences where id=$1',[id])).rows[0];
   const before = await snapshot(a);
   assert.equal(before.apoios,2);
   assert.equal(before.eventos.length,4);
+  await assert.rejects(status(a,'Aberta'), {code:'P0001'});
+  await assert.rejects(a.query("update public.status_history set observation='fictício' where occurrence_id=$1",[id]),{code:'55000'});
+  await assert.rejects(a.query("select public.create_occurrence($1,'Descrição','Outro','Marco','Rua')",['A'.repeat(101)]),{code:'23514'});
+  assert.equal((await a.query("select public.remove_occurrence_support($1,'outro') as ok",[id])).rows[0].ok,false);
+  assert.equal((await a.query("select public.remove_occurrence_support($1,'ficticio-0') as ok",[id])).rows[0].ok,true);
+  const persisted = await snapshot(a);
+  assert.equal(persisted.apoios,1);
+  assert.deepEqual(before.eventos,persisted.eventos);
   await disconnect();
   await db.stop();
   await db.start();
-  assert.deepEqual(await snapshot(await connect()), before);
-  console.log('PostgreSQL fictício: dois clientes, dois apoios, quatro eventos; snapshot idêntico após reinício.');
+  assert.deepEqual(await snapshot(await connect()), persisted);
+  console.log('PostgreSQL fictício: concorrência, transição inválida, histórico imutável, limite, retirada e reinício aprovados.');
 } finally {
   await disconnect();
   await db.stop();

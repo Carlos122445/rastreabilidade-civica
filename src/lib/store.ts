@@ -3,8 +3,8 @@ import path from 'node:path';
 import { supabaseConfigured, supabaseRequest } from './supabase-server';
 import type { SessionUser } from './auth';
 
-export const STATUSES = ['Aberta', 'Em Análise', 'Em Execução', 'Resolvida', 'Encerrada'] as const;
-export type Status = typeof STATUSES[number];
+import { TRANSITIONS, type Status } from './regras';
+export { STATUSES, type Status } from './regras';
 export type History = { id: string; statusAnterior: Status | null; novoStatus: Status; dataHora: string; observacao: string; autor?: 'Moderador' };
 export type Support = { id: string; identificadorUsuario: string; dataHora: string };
 export type Occurrence = { id: string; titulo: string; descricao: string; categoria: string; bairro: string; logradouro: string; dataCriacao: string; statusAtual: Status; historico: History[]; apoios: Support[] };
@@ -97,13 +97,13 @@ export async function changeStatus(id: string, status: Status, observacao: strin
       await supabaseRequest('/rpc/change_occurrence_status', { method: 'POST', body: JSON.stringify({ p_occurrence_id: id, p_new_status: status, p_observation: observacao.trim(), p_author_id: actor.id, p_author_email: actor.email }) });
     } catch (error) {
       if (error instanceof Error && error.message.includes('P0002')) return null;
-      if (error instanceof Error && error.message.includes('P0001')) throw new Error('A ocorrência já está neste status.');
+      if (error instanceof Error && error.message.includes('P0001')) throw new Error('Transição de status inválida.');
       throw error;
     }
     return getOccurrence(id);
   }
   const rows = await read(); const row = rows.find(item => item.id === id); if (!row) return null;
-  if (row.statusAtual === status) throw new Error('A ocorrência já está neste status.');
+  if (!(TRANSITIONS[row.statusAtual] as readonly Status[]).includes(status)) throw new Error('Transição de status inválida.');
   const now = new Date().toISOString();
   row.historico.push({ id: crypto.randomUUID(), statusAnterior: row.statusAtual, novoStatus: status, dataHora: now, observacao: observacao.trim() || `Status alterado para ${status}.` });
   row.statusAtual = status; await write(rows); return row;
@@ -122,4 +122,16 @@ export async function addSupport(id: string, identificadorUsuario: string) {
   const rows = await read(); const row = rows.find(item => item.id === id); if (!row) return null;
   if (row.apoios.some(item => item.identificadorUsuario === identificadorUsuario)) throw new Error('Este identificador já apoiou a ocorrência.');
   row.apoios.push({ id: crypto.randomUUID(), identificadorUsuario, dataHora: new Date().toISOString() }); await write(rows); return row;
+}
+
+export async function removeSupport(id: string, userId: string) {
+  if (supabaseConfigured()) return supabaseRequest<boolean>('/rpc/remove_occurrence_support', {
+    method: 'POST', body: JSON.stringify({p_occurrence_id:id,p_user_identifier:userId}),
+  });
+  const rows = await read();
+  const row = rows.find(item => item.id === id);
+  if (!row?.apoios.some(item => item.identificadorUsuario === userId)) return false;
+  row.apoios = row.apoios.filter(item => item.identificadorUsuario !== userId);
+  await write(rows);
+  return true;
 }
