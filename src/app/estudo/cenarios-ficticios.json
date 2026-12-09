@@ -1,0 +1,58 @@
+[
+  {
+    "id": "estudo-1",
+    "titulo": "Luminária da Travessa A",
+    "descricao": "Luminária apagada em uma via residencial fictícia.",
+    "categoria": "Iluminação pública",
+    "historico": [
+      {
+        "status": "Aberta",
+        "quando": "2026-12-01T10:00:00-03:00",
+        "justificativa": "Relato fictício registrado."
+      },
+      {
+        "status": "Em Análise",
+        "quando": "2026-12-02T10:00:00-03:00",
+        "justificativa": "Relato encaminhado para análise fictícia."
+      },
+      {
+        "status": "Em Execução",
+        "quando": "2026-12-03T10:00:00-03:00",
+        "justificativa": "Intervenção simulada em andamento."
+      },
+      {
+        "status": "Resolvida",
+        "quando": "2026-12-04T10:00:00-03:00",
+        "justificativa": "Conclusão registrada no cenário fictício."
+      }
+    ]
+  },
+  {
+    "id": "estudo-2",
+    "titulo": "Luminária da Travessa B",
+    "descricao": "Luminária apagada em uma via residencial fictícia.",
+    "categoria": "Iluminação pública",
+    "historico": [
+      {
+        "status": "Aberta",
+        "quando": "2026-12-01T10:00:00-03:00",
+        "justificativa": "Relato fictício registrado."
+      },
+      {
+        "status": "Em Análise",
+        "quando": "2026-12-02T10:00:00-03:00",
+        "justificativa": "Relato encaminhado para análise fictícia."
+      },
+      {
+        "status": "Em Execução",
+        "quando": "2026-12-03T10:00:00-03:00",
+        "justificativa": "Intervenção simulada em andamento."
+      },
+      {
+        "status": "Resolvida",
+        "quando": "2026-12-04T10:00:00-03:00",
+        "justificativa": "Conclusão registrada no cenário fictício."
+      }
+    ]
+  }
+]
