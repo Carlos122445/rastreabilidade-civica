@@ -11,7 +11,9 @@ assert.equal(git('status', '--porcelain'), '', 'O checkout precisa estar limpo.'
 assert.equal(git('rev-parse', 'HEAD'), git('ls-remote', 'origin', 'refs/pull/2/head').split(/\s/)[0], 'Verifique a ponta do PR #2.');
 console.log('Commit:', git('rev-parse', '--short', 'HEAD'));
 
-const base = 'http://127.0.0.1:3187/api';
+const simulado = process.argv.includes('--simulado');
+const base = simulado ? 'http://127.0.0.1:3197/api' : 'http://127.0.0.1:3187/api';
+if (simulado) console.log('SIMULAÇÃO LOCAL COM DADOS FICTÍCIOS');
 const dir = await mkdtemp(join(tmpdir(), 'p1-api-'));
 const path = '/ocorrencias';
 const fixture = { titulo: 'Teste fictício P1 ' + randomUUID(), descricao: 'Validação da API em ambiente de teste.', bairro: 'Marco', logradouro: 'Rua fictícia', categoria: 'Outros' };
