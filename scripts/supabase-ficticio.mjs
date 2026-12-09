@@ -47,6 +47,10 @@ const server = createServer(async (req, res) => {
         return reply(200, user ? [{ role: user.role }] : []);
       }
     }
+    if (url.pathname === '/rest/v1/rpc/resolve_user_role' && req.method === 'POST') {
+      const user=accounts.find(a=>a.id===body.p_user_id);
+      return user ? reply(200,user.role) : reply(404,{});
+    }
     if (req.method !== 'POST') return reply(404, {});
     if (url.pathname === '/rest/v1/rpc/create_occurrence') return reply(200, create(body));
     const item = occurrences.find(row => row.id === body.p_occurrence_id);

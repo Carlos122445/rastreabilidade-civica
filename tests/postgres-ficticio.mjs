@@ -47,6 +47,14 @@ try {
     await a.query('select public.change_occurrence_status($1,$2,$3,$4,$5)',[alternate,next,'Justificativa fictícia',moderator,'moderador@example.invalid']);
   }
   await assert.rejects(a.query('select public.change_occurrence_status($1,$2,$3,$4,$5)',[alternate,'Em Análise',' ',moderator,'moderador@example.invalid']),{code:'23514'});
+  assert.equal((await a.query('select public.resolve_user_role($1,false) as role',[moderator])).rows[0].role,'moderador');
+  const old={id:'legado-ficticio',titulo:'Título fictício',descricao:'Descrição',categoria:'Outro',bairro:'Marco',logradouro:'Rua fictícia',dataCriacao:new Date().toISOString(),statusAtual:'Aberta',
+    historico:[{id:'evento-ficticio',statusAnterior:null,novoStatus:'Aberta',dataHora:new Date().toISOString(),observacao:'Importação fictícia'}],apoios:[]};
+  const importRows=rows=>a.query('select public.import_legacy_occurrences($1) as total',[JSON.stringify(rows)]);
+  assert.equal((await importRows([old])).rows[0].total,1);
+  assert.equal((await importRows([old])).rows[0].total,0);
+  await assert.rejects(importRows([{...old,id:'importacao-invalida'}]),{code:'23505'});
+  assert.equal((await a.query("select id from occurrences where id='importacao-invalida'")).rowCount,0);
   const persisted = await snapshot(a);
   assert.equal(persisted.apoios,1);
   assert.deepEqual(before.eventos,persisted.eventos);
