@@ -15,7 +15,7 @@ Abra [a demonstração](http://127.0.0.1:3217) em três perfis de navegador. As 
 
 1. Entre como cidadão. Abra **Registrar ocorrência**, preencha os campos e use **Pré-visualizar** para conferir os dados antes de registrar. O detalhe mostra o identificador.
 2. Em outro perfil, entre como segundo cidadão. Busque o título e apoie. O botão passa a **Retirar meu apoio**.
-3. Em outro perfil, entre como moderador. Abra a ocorrência, escolha uma transição permitida e informe a justificativa. Volte à janela anterior e atualize para ver o evento e a autoria.
+3. Em outro perfil, entre como moderador. Abra a ocorrência, escolha uma transição permitida e informe a justificativa. Mantenha o detalhe aberto na janela anterior. Ao voltar a ela, a consulta de atualização exibe o evento e a autoria. A tela visível também consulta o detalhe a cada cinco segundos.
 4. Encerre a demonstração e execute `npm test` para reproduzir a recusa anônima, a concorrência em duas conexões e a comparação dos dados antes e depois do reinício.
 
 ## Alterar os dados e preparar o estudo

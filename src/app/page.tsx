@@ -13,6 +13,24 @@ export default function Home() {
   async function login(event:FormEvent<HTMLFormElement>) { event.preventDefault(); const form=event.currentTarget; try { const response=await fetch('/api/auth/sign-in',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))}); if(!response.ok) throw Error('Confira o e-mail e a senha.'); form.reset(); await session(); setError(''); } catch(e) {setError(e instanceof Error?e.message:'Falha no login.');} }
   const load = async () => { setLoading(true); try { const response = await fetch('/api/ocorrencias'); if (!response.ok) throw new Error('Não foi possível carregar as ocorrências.'); setItems(await response.json()); } catch { setError('Não foi possível conectar à aplicação. Atualize a página e tente novamente.'); } finally { setLoading(false); } };
   useEffect(() => { void load(); void session().catch(()=>setError('Falha ao consultar a sessão.')); const refresh=()=>{void load();}; window.addEventListener('focus',refresh); return ()=>window.removeEventListener('focus',refresh); }, []);
+  useEffect(() => {
+    if (!selected || busy) return;
+    const controller = new AbortController();
+    let pending = false;
+    async function refreshDetail() {
+      if (pending || document.visibilityState !== 'visible') return;
+      pending = true;
+      try {
+        const response = await fetch('/api/ocorrencias/' + encodeURIComponent(selected!), {signal:controller.signal,cache:'no-store'});
+        if (!response.ok) return;
+        const updated: Occurrence = await response.json();
+        if (!controller.signal.aborted) setItems(rows => rows.map(row => row.id === updated.id ? updated : row));
+      } catch { /* A próxima consulta tenta novamente. */ }
+      finally { pending = false; }
+    }
+    const timer = window.setInterval(refreshDetail, 5000);
+    return () => { controller.abort(); window.clearInterval(timer); };
+  }, [selected,busy]);
   const current = items.find(item => item.id === selected) ?? null;
   const visible = items.filter(item => (filter === 'Todas' || item.statusAtual === filter) && `${item.titulo} ${item.bairro} ${item.categoria}`.toLowerCase().includes(query.toLowerCase()));
   async function submitCreate(event: FormEvent<HTMLFormElement>) { event.preventDefault(); setBusy(true); setError(''); const data = Object.fromEntries(new FormData(event.currentTarget)); try { const r = await fetch('/api/ocorrencias', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); const result = await r.json(); if (!r.ok) throw new Error(result.error); await load(); setSelected(result.id); setFormOpen(false); setPreview(null); } catch (e) { setError(e instanceof Error ? e.message : 'Falha ao criar ocorrência.'); } finally { setBusy(false); } }

@@ -60,7 +60,7 @@ test('CT-08 moderador atualiza e dois navegadores exibem o evento',async()=>{
   const m=await mod.newPage(); await m.goto(base); await m.getByRole('heading',{name:fixture.titulo}).click();
   await m.getByLabel('Novo status').selectOption('Em Análise'); await m.getByLabel('Observação').fill('Justificativa fictícia'); await m.getByRole('button',{name:'Atualizar',exact:true}).click();
   await m.locator('.history').getByText('Justificativa fictícia').waitFor();
-  await page.reload(); await page.getByRole('heading',{name:fixture.titulo}).click(); await page.locator('.history').getByText('Moderador').waitFor();
+  await page.bringToFront(); await page.locator('.history').getByText('Moderador').waitFor();
 });
 test('acessibilidade básica do conteúdo da página',async()=>{
   await page.goto(base);await page.getByRole('heading',{name:fixture.titulo}).waitFor();
