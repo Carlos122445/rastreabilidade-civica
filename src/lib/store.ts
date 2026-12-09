@@ -1,10 +1,11 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { supabaseConfigured, supabaseRequest } from './supabase-server';
+import type { SessionUser } from './auth';
 
 export const STATUSES = ['Aberta', 'Em Análise', 'Em Execução', 'Resolvida', 'Encerrada'] as const;
 export type Status = typeof STATUSES[number];
-export type History = { id: string; statusAnterior: Status | null; novoStatus: Status; dataHora: string; observacao: string };
+export type History = { id: string; statusAnterior: Status | null; novoStatus: Status; dataHora: string; observacao: string; autor?: 'Moderador' };
 export type Support = { id: string; identificadorUsuario: string; dataHora: string };
 export type Occurrence = { id: string; titulo: string; descricao: string; categoria: string; bairro: string; logradouro: string; dataCriacao: string; statusAtual: Status; historico: History[]; apoios: Support[] };
 const dataFile = path.join(process.cwd(), 'data', 'ocorrencias.json');
@@ -33,6 +34,7 @@ function mapDatabaseRows(occurrences: Record<string, unknown>[], histories: Reco
         novoStatus: entry.new_status as Status,
         dataHora: String(entry.created_at),
         observacao: String(entry.observation ?? ''),
+        autor: entry.author_id || entry.author_email ? 'Moderador' as const : undefined,
       }));
     const support: Support[] = supports.filter((entry) => entry.occurrence_id === occurrenceId)
       .map((entry) => ({ id: String(entry.id), identificadorUsuario: String(entry.user_identifier), dataHora: String(entry.created_at) }));
@@ -88,10 +90,11 @@ export async function createOccurrence(input: Omit<Occurrence, 'id'|'dataCriacao
   const created: Occurrence = { ...input, id: crypto.randomUUID(), dataCriacao: now, statusAtual: 'Aberta', apoios: [], historico: [{ id: crypto.randomUUID(), statusAnterior: null, novoStatus: 'Aberta', dataHora: now, observacao: 'Ocorrência registrada.' }] };
   rows.push(created); await write(rows); return created;
 }
-export async function changeStatus(id: string, status: Status, observacao: string) {
+export async function changeStatus(id: string, status: Status, observacao: string, actor?: SessionUser) {
   if (supabaseConfigured()) {
+    if (!actor) throw new Error('A alteração exige um moderador autenticado.');
     try {
-      await supabaseRequest('/rpc/change_occurrence_status', { method: 'POST', body: JSON.stringify({ p_occurrence_id: id, p_new_status: status, p_observation: observacao.trim() }) });
+      await supabaseRequest('/rpc/change_occurrence_status', { method: 'POST', body: JSON.stringify({ p_occurrence_id: id, p_new_status: status, p_observation: observacao.trim(), p_author_id: actor.id, p_author_email: actor.email }) });
     } catch (error) {
       if (error instanceof Error && error.message.includes('P0002')) return null;
       if (error instanceof Error && error.message.includes('P0001')) throw new Error('A ocorrência já está neste status.');

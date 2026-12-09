@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:import-json": "node --env-file=.env.local scripts/import-json-to-supabase.mjs"
+    "db:import-json": "node --env-file=.env.local scripts/import-json-to-supabase.mjs",
+    "validar:p1": "node --env-file=.env.local scripts/p1-real.mjs"
   },
   "dependencies": {
     "next": "^15.5.27",

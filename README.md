@@ -38,7 +38,7 @@ Sem configuração, a aplicação continua usando o JSON local. Para usar Supaba
 3. Mantenha a chave somente no servidor: não use prefixo `NEXT_PUBLIC_` nem a publique.
 4. Para importar o JSON desta cópia, execute a aplicação uma vez para criar `data/ocorrencias.json` e então rode `npm run db:import-json`. Para importar o arquivo de outra cópia, passe o caminho: `npm run db:import-json -- "C:\caminho\para\data\ocorrencias.json"`.
 
-O importador mantém os identificadores, histórico e apoios, e pode ser executado novamente sem duplicar os registros com os mesmos IDs. A migração foi preparada, mas a conexão com uma instância real ainda depende da configuração de um projeto Supabase e não foi validada com credenciais.
+O importador mantém os identificadores, histórico e apoios, e pode ser executado novamente sem duplicar os registros com os mesmos IDs. A integração foi preparada para uma instância Supabase real; a validação de conexão e a criação das tabelas dependem da configuração do projeto e das variáveis no servidor.
 
 ## Funcionalidades implementadas
 
@@ -46,16 +46,17 @@ O importador mantém os identificadores, histórico e apoios, e pode ser executa
 - Cadastro com título, descrição, categoria, bairro e logradouro.
 - Detalhes da ocorrência e histórico cronológico das mudanças.
 - Registro de apoio e prevenção de apoio duplicado por identificador local do navegador.
-- Alteração entre Aberta, Em Análise, Em Execução, Resolvida e Encerrada, com observação opcional.
+- Alteração entre Aberta, Em Análise, Em Execução, Resolvida e Encerrada, com observação obrigatória e autoria no histórico para moderadores autenticados.
 - API REST pelas rotas Next.js em `/api/ocorrencias`.
 
 ## Limitações conhecidas
 
 - O arquivo JSON é apropriado para demonstração local e uma instância; não oferece concorrência transacional nem armazenamento compartilhado para hospedagem com múltiplas instâncias.
-- No modo Supabase, as rotas continuam públicas e usam uma chave administrativa apenas no servidor. Como não há autenticação, configure controles adicionais antes de uma implantação pública.
-- O identificador usado no apoio não é autenticação e fica no navegador.
+- Visitantes podem consultar ocorrências e histórico; criação e apoio exigem sessão autenticada; alteração de status exige o papel de moderador validado no servidor.
+- A chave administrativa continua somente no servidor. Ela não substitui a autorização da API e ignora RLS, por isso as rotas verificam sessão e papel antes de gravar.
 - Relatos e apoios não são verificados oficialmente.
-- Não há login, mapa/GPS, chat, integração com órgãos públicos ou IA. Supabase/PostgreSQL é um modo opcional preparado, dependente de configuração externa.
+- O login Supabase/Auth e os perfis mínimos de cidadão e moderador estão implementados nas rotas; a configuração do projeto, confirmação de e-mail e criação do primeiro moderador continuam dependentes do ambiente.
+- Não há mapa/GPS, chat, integração com órgãos públicos ou IA.
 - `sources/` contém documentos de referência sincronizados e dados acadêmicos locais; não faz parte do código publicado.
 
 ## Testes realizados
@@ -68,3 +69,5 @@ Os casos CT-01 a CT-10 foram exercitados manualmente pela interface e API: lista
 - [Modelo de dados](docs/modelo-dados.md)
 - [Backlog](docs/backlog.md)
 - [Casos de teste](docs/casos-de-teste.md)
+
+Acompanhe a validação de P1 em [Estado técnico](docs/STATUS.md). Para autenticação no ambiente de teste, aplique a migração P1 após o schema inicial e configure também SUPABASE_ANON_KEY no arquivo local. O histórico público identifica a autoria como Moderador.
