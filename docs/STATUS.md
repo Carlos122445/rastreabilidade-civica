@@ -26,6 +26,17 @@ Build anterior com saída 0. Configuração real de confirmação de e-mail veri
 
 Comando: `npm run test:p2`. O teste cria um cluster PostgreSQL local isolado e aplica as migrações somente ali. A aplicação encaminha criação, apoio e status para RPCs quando o Supabase está configurado. Configurações incompletas geram erro antes do acesso ao JSON.
 
+### P3 — regras e autoria
+
+| Verificação | Ensaio fictício | Ambiente real (Supabase de teste) |
+|---|---|---|
+| Migração, limite de título, transição inválida e histórico imutável | Passaram em PostgreSQL isolado por `npm run test:p2` | Migração pendente |
+| Retirada do próprio apoio | Apoio inexistente preservou os demais; retirada válida reduziu 2 → 1 | Pendente |
+| Interface e regras | TypeScript passou com `npx tsc --noEmit`. Login, justificativa, rótulos e retirada integrados à UI | Pendente |
+
+Transições em `src/lib/regras.ts` e na migração P3. O rótulo de confirmação corresponde somente ao estado explícito de confirmação por responsável.
+
 ### Para o Carlos ajustar
 
 - No checkout do PR #2, preencher TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL e TEST_MODERATOR_PASSWORD no arquivo local .env.local com contas confirmadas do Supabase de teste. Executar `npm run validar:p1`. O script inicia o app na porta local 3187. Essa porta precisa estar disponível. Conferir a tabela e registrar o hash após a execução.
+- P2/P3: revisar a migração P3 com o responsável pelo Supabase de teste. Após aplicação autorizada pelo Carlos, repetir a validação de concorrência e regras no projeto de teste. O comando `npm run test:p2` sempre usa um banco descartável local.
