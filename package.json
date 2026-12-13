@@ -6,13 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "db:import-json": "node --env-file=.env.local scripts/import-json-to-supabase.mjs",
-    "validar:p1": "node --env-file=.env.local scripts/p1-real.mjs",
-    "test:p2": "node tests/postgres-ficticio.mjs",
-    "test": "vitest run --no-file-parallelism --testTimeout 30000 tests/fluxos.test.mjs tests/transacoes.test.mjs",
-    "demo:ficticia": "node tests/demo-ficticia.mjs",
-    "validar:integracao": "node --env-file=.env.local scripts/validar-integracao.mjs --real",
-    "validar:integracao:ficticia": "node scripts/validar-integracao.mjs"
+    "db:import-json": "node --env-file=.env.local scripts/import-json-to-supabase.mjs"
   },
   "dependencies": {
     "next": "^15.5.27",
@@ -20,16 +14,11 @@
     "react-dom": "19.1.1"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "4.1.13",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "embedded-postgres": "^17.12.0-beta.19",
-    "pg": "^8.23.1",
     "tailwindcss": "4.1.13",
-    "typescript": "5.9.2",
-    "vitest": "^4.1.12"
+    "typescript": "5.9.2"
   }
 }

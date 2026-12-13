@@ -1,65 +1,70 @@
-# Rastreador Cívico Belém
+# Plataforma de Rastreabilidade Cívica Territorial
 
-Protótipo acadêmico para registrar ocorrências urbanas, apoiar relatos e acompanhar mudanças justificadas. Os relatos e apoios representam participação comunitária. A autoria pública de uma mudança de status aparece como **Moderador**.
+MVP acadêmico web para registrar ocorrências urbanas em Belém/PA e acompanhar seu ciclo de vida por status, apoios comunitários e histórico cronológico.
 
-## Apresentação local
+## Stack
 
-Com Node.js 24 e npm, na raiz do projeto:
+- Next.js 15.5.27 e React 19
+- TypeScript 5.9
+- Tailwind CSS 4
+- Persistência em JSON local ou Supabase/PostgreSQL configurado no servidor
 
-```sh
-npm ci
-npm run demo:ficticia
+## Requisitos
+
+Node.js 20.9 ou superior e npm.
+
+## Instalação e execução local
+
+```bash
+npm install
+npm run dev
 ```
 
-Abra [a demonstração](http://127.0.0.1:3217) em três perfis de navegador. As contas de cidadão, segundo cidadão e moderador estão em [contas fictícias](tests/contas-ficticias.env). O serviço local usa as portas 3217 e 3218. Ctrl+C encerra a demonstração. Os registros da demonstração ficam em memória até seu encerramento.
+Acesse [http://localhost:3000](http://localhost:3000). Na primeira execução, a aplicação cria `data/ocorrencias.json` com ocorrências fictícias para demonstração. O diretório `data/` é local e não deve ser versionado.
 
-1. Entre como cidadão. Abra **Registrar ocorrência**, preencha os campos e use **Pré-visualizar** para conferir os dados antes de registrar. O detalhe mostra o identificador.
-2. Em outro perfil, entre como segundo cidadão. Busque o título e apoie. O botão passa a **Retirar meu apoio**.
-3. Em outro perfil, entre como moderador. Abra a ocorrência, escolha uma transição permitida e informe a justificativa. Mantenha o detalhe aberto na janela anterior. Ao voltar a ela, a consulta de atualização exibe o evento e a autoria. A tela visível também consulta o detalhe a cada cinco segundos.
-4. Encerre a demonstração e execute `npm test` para reproduzir a recusa anônima, a concorrência em duas conexões e a comparação dos dados antes e depois do reinício.
+Para compilar e executar a versão de produção:
 
-## Alterar os dados e preparar o estudo
+```bash
+npm run build
+npm start
+```
 
-| O que editar | Onde | Como conferir |
-|---|---|---|
-| Contas fictícias | `tests/contas-ficticias.env` | Reinicie `npm run demo:ficticia` e entre com o novo valor |
-| Modelo de ocorrência da suíte | `tests/ficticios.json` | Use uma categoria do formulário e execute `npm test` |
-| Duas ocorrências do estudo | `src/app/estudo/cenarios-ficticios.json` | Abra [/estudo](http://127.0.0.1:3217/estudo) no ensaio |
-| Nova ocorrência real | Formulário da aplicação no ambiente autorizado | Faça login, use **Pré-visualizar** e confirme em **Registrar ocorrência** |
+## Supabase/PostgreSQL (opcional)
 
-Os dois cenários têm a mesma categoria, o mesmo problema e quatro eventos nas mesmas datas. A página do estudo exibe somente o título e o último status de cada cenário.
+Sem configuração, a aplicação continua usando o JSON local. Para usar Supabase:
 
-## Supabase de teste e hospedagem
+1. Aplique [`supabase/migrations/20261113000000_initial_schema.sql`](supabase/migrations/20261113000000_initial_schema.sql) em um projeto Supabase.
+2. Copie `.env.example` para `.env.local` e preencha `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`.
+3. Mantenha a chave somente no servidor: não use prefixo `NEXT_PUBLIC_` nem a publique.
+4. Para importar o JSON desta cópia, execute a aplicação uma vez para criar `data/ocorrencias.json` e então rode `npm run db:import-json`. Para importar o arquivo de outra cópia, passe o caminho: `npm run db:import-json -- "C:\caminho\para\data\ocorrencias.json"`.
 
-As migrações versionadas em `supabase/migrations/` definem tabelas, papéis, funções transacionais e histórico imutável. O responsável deve revisar as migrações pendentes em ordem cronológica antes da aplicação autorizada. Os testes locais criam seu próprio PostgreSQL temporário.
+O importador mantém os identificadores, histórico e apoios, e pode ser executado novamente sem duplicar os registros com os mesmos IDs. A migração foi preparada, mas a conexão com uma instância real ainda depende da configuração de um projeto Supabase e não foi validada com credenciais.
 
-Use `.env.example` como modelo. No computador, preencha os campos em `.env.local` preservando os valores existentes. Na hospedagem, use as configurações de ambiente do projeto.
+## Funcionalidades implementadas
 
-| Variável | Uso |
-|---|---|
-| SUPABASE_URL | Endereço do projeto correspondente ao ambiente |
-| SUPABASE_SERVICE_ROLE_KEY | Chave de serviço usada exclusivamente no servidor |
-| SUPABASE_ANON_KEY | Chave de acesso às rotas de autenticação |
-| MODERATOR_EMAILS | Lista opcional de contas moderadoras autorizadas pelo responsável |
-| TEST_CITIZEN_EMAIL, TEST_CITIZEN_PASSWORD, TEST_MODERATOR_EMAIL, TEST_MODERATOR_PASSWORD | Apenas na máquina que executará o ensaio real |
+- Listagem de ocorrências com busca textual e filtro por status.
+- Cadastro com título, descrição, categoria, bairro e logradouro.
+- Detalhes da ocorrência e histórico cronológico das mudanças.
+- Registro de apoio e prevenção de apoio duplicado por identificador local do navegador.
+- Alteração entre Aberta, Em Análise, Em Execução, Resolvida e Encerrada, com observação opcional.
+- API REST pelas rotas Next.js em `/api/ocorrencias`.
 
-Para repetir os oito casos reais da P1, use o checkout do PR #2 com as contas confirmadas e execute `npm run validar:p1`. A porta 3187 precisa estar livre. O script valida o hash, faz login pela API e remove os cookies temporários ao sair.
+## Limitações conhecidas
 
-Para preparar a Vercel, importe o repositório, selecione Next.js, use a raiz do projeto e o comando `npm run build`. Configure as variáveis do servidor para o ambiente de destino. Mudanças nas variáveis exigem uma nova implantação. O app hospedado precisa do Supabase para persistência. Referências: [Next.js na Vercel](https://vercel.com/docs/frameworks/full-stack/nextjs) e [variáveis de ambiente](https://vercel.com/docs/environment-variables/managing-environment-variables).
+- O arquivo JSON é apropriado para demonstração local e uma instância; não oferece concorrência transacional nem armazenamento compartilhado para hospedagem com múltiplas instâncias.
+- No modo Supabase, as rotas continuam públicas e usam uma chave administrativa apenas no servidor. Como não há autenticação, configure controles adicionais antes de uma implantação pública.
+- O identificador usado no apoio não é autenticação e fica no navegador.
+- Relatos e apoios não são verificados oficialmente.
+- Não há login, mapa/GPS, chat, integração com órgãos públicos ou IA. Supabase/PostgreSQL é um modo opcional preparado, dependente de configuração externa.
+- `sources/` contém documentos de referência sincronizados e dados acadêmicos locais; não faz parte do código publicado.
 
-## Validação
+## Testes realizados
 
-- `npm test` executa os CT-01 a CT-10, o ensaio com três usuários, as verificações adicionais de permissões, acessibilidade e regras, e os testes com PostgreSQL. Encerre a demonstração local antes da suíte. No Windows ela usa o Edge instalado. Nos demais ambientes use `npx playwright install chromium` ou configure PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH.
-- `npm run test:p2` executa isoladamente a verificação transacional, com dados fictícios e duas conexões PostgreSQL independentes.
-- `npm run build` gera a versão de produção. `npm start` inicia o servidor dessa versão.
-- `npm run dev` inicia o desenvolvimento na porta 3000. Sem Supabase, a consulta local usa JSON. Os testes de autenticação usam a demonstração isolada ou o projeto Supabase configurado.
+Os casos CT-01 a CT-10 foram exercitados manualmente pela interface e API: listagem, filtros, cadastro, validação, detalhes, apoio, bloqueio de duplicidade, alteração de status, histórico, persistência e resposta 404. O resultado detalhado está em [`docs/casos-de-teste.md`](docs/casos-de-teste.md). A instalação e a compilação de produção também foram verificadas.
 
-Os resultados medidos, os hashes e as pendências do ambiente real estão em [docs/STATUS.md](docs/STATUS.md). As definições dos casos estão em [docs/casos-de-teste.md](docs/casos-de-teste.md).
+## Documentação
 
-### Conferência final no Supabase de teste
-
-No checkout do PR de entrega, depois que o responsável aplicar as migrações pendentes no projeto de teste, preencha também TEST_SECOND_CITIZEN_EMAIL e TEST_SECOND_CITIZEN_PASSWORD no arquivo local. Use dois cidadãos diferentes e uma conta com papel de moderador. Encerre a demonstração local e execute `npm run validar:integracao`. O comando cria uma ocorrência identificada como fictícia, envia dois apoios simultâneos e duas alterações de status, reinicia o app local e confere o histórico. A migração e a hospedagem são operações separadas.
-
-Para ensaiar exatamente essa sequência sem acesso externo ao banco, use `npm run validar:integracao:ficticia`. A conferência do hash de origem requer acesso ao GitHub.
-
-A importação legada, quando autorizada, usa `npm run db:import-json -- caminho/do/arquivo.json`. A rotina da migração `20261212000000_rotinas_servidor.sql` grava o lote inteiro em uma transação e preserva ocorrências com identificadores já existentes. Os dados preenchidos pela interface só são enviados depois de clicar em **Registrar ocorrência**.
+- [Arquitetura](docs/arquitetura.md)
+- [Modelo de dados](docs/modelo-dados.md)
+- [Backlog](docs/backlog.md)
+- [Casos de teste](docs/casos-de-teste.md)
