@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Este protótipo acadêmico demonstra o registro e a rastreabilidade do ciclo de vida de ocorrências urbanas em Belém. Os relatos e apoios são comunitários e não representam validação oficial nem consenso da população.
+O Rastreador Cívico Belém acompanha cada demanda urbana desde o registro. O histórico preserva o status anterior, o novo status, a data, a hora e as observações de cada mudança. Os relatos e apoios são comunitários e não representam validação oficial nem consenso da população.
 
 ## Componentes
 
@@ -14,7 +14,7 @@ Este protótipo acadêmico demonstra o registro e a rastreabilidade do ciclo de 
 
 ## Execução
 
-Requer Node.js 20.9 ou superior. Execute `npm install` e depois `npm run dev`; acesse `http://localhost:3000`. Sem variáveis Supabase, o MVP mantém o modo JSON local. Para usar PostgreSQL, aplique `supabase/migrations/20261113000000_initial_schema.sql` em um projeto Supabase, copie `.env.example` para `.env.local` e preencha as credenciais no servidor. Para migrar os dados locais já existentes, gere `data/ocorrencias.json` (execute a aplicação uma vez) e rode `npm run db:import-json`. Para produção, use `npm run build` e `npm start` com as mesmas variáveis configuradas.
+Requer Node.js 20.9 ou superior. Execute `npm ci` e depois `npm run dev`; acesse `http://localhost:3000`. Sem variáveis Supabase, o MVP mantém o modo JSON local. Para usar PostgreSQL, aplique `supabase/migrations/20261113000000_initial_schema.sql` em um projeto Supabase, copie `.env.example` para `.env.local` e preencha as credenciais no servidor. Para migrar os dados locais já existentes, gere `data/ocorrencias.json` (execute a aplicação uma vez) e rode `npm run db:import-json`. Para produção, use `npm run build` e `npm start` com as mesmas variáveis configuradas.
 
 ## Limites e evolução
 

@@ -1,19 +1,19 @@
 # Rastreador Cívico Belém
 
-**Território em Foco** é o nome exibido na interface. Neste protótipo acadêmico, moradores de Belém (PA) podem registrar problemas urbanos, apoiar relatos e acompanhar cada mudança de status. Os registros são demonstrativos e não geram protocolos na prefeitura.
+O Rastreador Cívico Belém permite acompanhar o percurso de uma demanda urbana após o registro. O histórico de cada ocorrência preserva as mudanças de status, a data, a hora e as observações de cada etapa. Moradores também podem apoiar relatos. Os apoios indicam participação comunitária e os registros do protótipo não geram protocolos na prefeitura.
 
 A demonstração funciona localmente com JSON, sem conta ou credenciais. A integração opcional com Supabase não foi validada nesta rodada de testes. Não há implantação em nuvem.
 
-## Stack
+## Tecnologias e versões do package-lock.json
 
-- Next.js 15.5.27 e React 19
-- TypeScript 5.9
-- Tailwind CSS 4
+- Next.js 15.5.29 e React 19.1.1
+- TypeScript 5.9.2
+- Tailwind CSS 4.1.13
 - Persistência em JSON local ou Supabase/PostgreSQL configurado no servidor
 
 ## Requisitos
 
-Node.js 20.9 ou superior e npm.
+Node.js 20.9 ou superior e npm. Para clonar o repositório, instale também o Git.
 
 ## Instalação e execução local
 
@@ -28,7 +28,7 @@ Se baixou o ZIP, extraia os arquivos e execute apenas os dois comandos npm na pa
 
 Acesse [http://localhost:3000](http://localhost:3000). Na primeira execução, a aplicação cria `data/ocorrencias.json` com ocorrências fictícias para demonstração. O diretório `data/` é local e não deve ser versionado.
 
-Para compilar e executar a versão de produção:
+Para executar a versão de produção localmente, encerre o servidor de desenvolvimento com Ctrl+C e rode os comandos na mesma pasta.
 
 ```bash
 npm run build
@@ -84,7 +84,7 @@ O importador mantém os identificadores, histórico e apoios, e pode ser executa
 
 ## Testes realizados
 
-Na validação local do commit [97f3501](https://github.com/Carlos122445/rastreabilidade-civica/commit/97f3501afdc26322772c530c958ecbbe70816e96), os dez cenários passaram com JSON, incluindo a persistência após reiniciar o servidor. O documento de [casos de teste](docs/casos-de-teste.md) contém os passos e o registro de uma execução manual anterior.
+Na revisão de identidade do Rastreador Cívico Belém, a Etapa 1 validou os dez cenários em JSON local. Após reiniciar o servidor, a ocorrência encerrada manteve um apoio e cinco eventos no histórico. Consulte os [casos de teste](docs/casos-de-teste.md) para reproduzir os fluxos e conferir a execução manual anterior.
 
 ## Documentação
 
