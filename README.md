@@ -4,6 +4,8 @@
 > **VÍDEO DA APRESENTAÇÃO — complemento ao artigo**
 >
 > **[▶ ASSISTIR À APRESENTAÇÃO E À DEMONSTRAÇÃO DO MVP](https://drive.google.com/file/d/19mt6o0saPKLneogjdeqW2uX6vXs-dO76/view?usp=sharing)**
+>
+> [Abrir a pasta da apresentação](./apresentacao/)
 
 O Rastreador Cívico Belém permite acompanhar o percurso de uma demanda urbana após o registro. O histórico de cada ocorrência preserva as mudanças de status, a data, a hora e as observações de cada etapa. Moradores também podem apoiar relatos. Os apoios indicam participação comunitária e os registros do protótipo não geram protocolos na prefeitura.
 
