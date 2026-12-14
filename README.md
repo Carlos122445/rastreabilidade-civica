@@ -9,7 +9,7 @@
 >
 > A primeira gravação foi abreviada por falta de tempo. A versão de 11 minutos é a apresentação completa.
 >
-> [Abrir a pasta da apresentação](./apresentacao/)
+> [Abrir a pasta VIDEOS-DA-APRESENTACAO](./VIDEOS-DA-APRESENTACAO/)
 
 O Rastreador Cívico Belém permite acompanhar o percurso de uma demanda urbana após o registro. O histórico de cada ocorrência preserva as mudanças de status, a data, a hora e as observações de cada etapa. Moradores também podem apoiar relatos. Os apoios indicam participação comunitária e os registros do protótipo não geram protocolos na prefeitura.
 
